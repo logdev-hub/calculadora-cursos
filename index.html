@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Portfólio Inicial — Escola UGC · Simulador de Preço</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#14161F;
+    --ink-2:#1C1F2C;
+    --ink-3:#262A3C;
+    --paper:#EDEAE1;
+    --paper-2:#E2DFD2;
+    --paper-text:#1B1A16;
+    --muted-on-ink:#9195AC;
+    --muted-on-paper:#726F62;
+    --rec:#E8432F;
+    --amber:#F2B33D;
+    --line-on-ink:rgba(237,234,225,0.14);
+    --line-on-paper:rgba(27,26,22,0.14);
+    --font-display:'Anton', sans-serif;
+    --font-body:'Inter', sans-serif;
+    --font-mono:'IBM Plex Mono', monospace;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    background:var(--ink);
+    color:var(--paper);
+    font-family:var(--font-body);
+    line-height:1.5;
+    -webkit-font-smoothing:antialiased;
+  }
+  a{color:inherit;}
+  .stage{max-width:1180px;margin:0 auto;padding:32px 20px 80px;}
+
+  /* SLATE HEADER */
+  .slate{border:1px solid var(--line-on-ink);border-radius:4px;padding:24px 24px 28px;margin-bottom:28px;background:linear-gradient(180deg, var(--ink-2), var(--ink));}
+  .slate-row{display:flex;justify-content:space-between;align-items:center;font-family:var(--font-mono);font-size:12px;letter-spacing:.08em;color:var(--muted-on-ink);text-transform:uppercase;margin-bottom:14px;}
+  .slate-tag{color:var(--rec);}
+  .slate h1{font-family:var(--font-display);font-weight:400;font-size:clamp(32px,5vw,52px);letter-spacing:.01em;margin:0 0 10px;text-transform:uppercase;}
+  .slate .sub{margin:0;max-width:640px;color:var(--muted-on-ink);font-size:15px;}
+
+  section{margin-bottom:28px;}
+  section h2{font-family:var(--font-display);font-weight:400;font-size:20px;text-transform:uppercase;letter-spacing:.03em;margin:0 0 14px;}
+
+  /* ASSUMPTIONS PANEL */
+  .assumptions{border:1px solid var(--line-on-ink);border-radius:4px;padding:20px 24px;background:var(--ink-2);}
+  .assum-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px;}
+  .assum-item{border:1px solid var(--line-on-ink);border-radius:3px;padding:10px 12px;background:var(--ink-3);}
+  .assum-item .k{display:block;font-size:11px;color:var(--muted-on-ink);text-transform:uppercase;letter-spacing:.05em;margin-bottom:4px;}
+  .assum-item .v{font-family:var(--font-mono);font-size:18px;color:var(--paper);}
+  .assum-item .v small{font-size:11px;color:var(--muted-on-ink);}
+  .note{margin:14px 0 0;font-size:12.5px;color:var(--muted-on-ink);}
+
+  /* CONTROLS */
+  .controls{border:1px solid var(--line-on-ink);border-radius:4px;padding:20px 24px;background:var(--ink-2);position:sticky;top:12px;z-index:5;}
+  .control-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:20px;align-items:end;}
+  .control-grid label{display:flex;flex-direction:column;gap:8px;font-size:12px;color:var(--muted-on-ink);text-transform:uppercase;letter-spacing:.05em;}
+  .control-grid output{font-family:var(--font-mono);font-size:16px;color:var(--paper);text-transform:none;letter-spacing:0;}
+  input[type="range"]{-webkit-appearance:none;appearance:none;width:100%;height:3px;background:var(--line-on-ink);border-radius:2px;outline:none;}
+  input[type="range"]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:16px;height:16px;border-radius:50%;background:var(--rec);cursor:pointer;border:2px solid var(--ink);}
+  input[type="range"]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:var(--rec);cursor:pointer;border:2px solid var(--ink);}
+  input[type="range"]:focus-visible{outline:2px solid var(--amber);outline-offset:4px;}
+  .toggle{display:flex;border:1px solid var(--line-on-ink);border-radius:3px;overflow:hidden;width:fit-content;}
+  .toggle button{font-family:var(--font-mono);font-size:13px;background:transparent;color:var(--muted-on-ink);border:none;padding:8px 16px;cursor:pointer;}
+  .toggle button.active{background:var(--rec);color:var(--paper);}
+  .toggle button:focus-visible{outline:2px solid var(--amber);outline-offset:-2px;}
+
+  /* COURSE GRID */
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:18px;}
+  .card{background:var(--paper);color:var(--paper-text);border-radius:4px;overflow:hidden;display:flex;flex-direction:column;}
+
+  .viewfinder{position:relative;background:var(--ink-2);padding:14px 16px;border-bottom:1px solid var(--line-on-ink);}
+  .vf-corner{position:absolute;width:12px;height:12px;border-color:var(--muted-on-ink);}
+  .vf-corner.tl{top:6px;left:6px;border-top:2px solid;border-left:2px solid;}
+  .vf-corner.tr{top:6px;right:6px;border-top:2px solid;border-right:2px solid;}
+  .vf-corner.bl{bottom:6px;left:6px;border-bottom:2px solid;border-left:2px solid;}
+  .vf-corner.br{bottom:6px;right:6px;border-bottom:2px solid;border-right:2px solid;}
+  .vf-top{display:flex;justify-content:space-between;align-items:center;font-family:var(--font-mono);font-size:11px;color:var(--muted-on-ink);}
+  .rec-dot{display:inline-flex;align-items:center;gap:6px;color:var(--rec);text-transform:uppercase;letter-spacing:.06em;}
+  .rec-dot span{width:7px;height:7px;border-radius:50%;background:var(--rec);animation:blink 1.6s infinite;}
+  @media (prefers-reduced-motion: reduce){.rec-dot span{animation:none;}}
+  @keyframes blink{0%,100%{opacity:1;}50%{opacity:.25;}}
+  .vf-timecode{font-size:12px;letter-spacing:.04em;}
+  .vf-level{display:inline-block;margin-top:10px;font-family:var(--font-mono);font-size:10px;text-transform:uppercase;letter-spacing:.08em;padding:3px 8px;border:1px solid var(--muted-on-ink);border-radius:20px;color:var(--paper);}
+  .vf-level.entrada{border-color:var(--amber);color:var(--amber);}
+  .vf-level.intermediario{border-color:var(--rec);color:var(--rec);}
+
+  .content{padding:18px 18px 20px;display:flex;flex-direction:column;gap:14px;flex:1;}
+  .content h3{font-family:var(--font-display);font-weight:400;font-size:19px;text-transform:uppercase;letter-spacing:.01em;margin:0;line-height:1.15;}
+  .meta-row{display:flex;gap:14px;font-family:var(--font-mono);font-size:11.5px;color:var(--muted-on-paper);text-transform:uppercase;letter-spacing:.03em;}
+  .modules{margin:0;padding-left:16px;font-size:13px;color:var(--paper-text);}
+  .modules li{margin-bottom:3px;}
+  .materials{display:flex;flex-wrap:wrap;gap:6px;}
+  .chip{font-size:10.5px;font-family:var(--font-mono);background:var(--paper-2);border:1px solid var(--line-on-paper);border-radius:20px;padding:3px 9px;color:var(--muted-on-paper);}
+
+  .price-block{margin-top:auto;border-top:1px dashed var(--line-on-paper);padding-top:12px;}
+  .price-row{display:flex;justify-content:space-between;align-items:baseline;}
+  .price-label{font-family:var(--font-mono);font-size:10.5px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted-on-paper);}
+  .price-value{font-family:var(--font-mono);font-size:26px;font-weight:600;color:var(--paper-text);}
+  .price-suggested{font-family:var(--font-mono);font-size:13px;color:var(--rec);}
+
+  details{margin-top:10px;}
+  summary{cursor:pointer;font-family:var(--font-mono);font-size:11px;color:var(--muted-on-paper);text-transform:uppercase;letter-spacing:.05em;}
+  summary:focus-visible{outline:2px solid var(--rec);}
+  .breakdown{font-family:var(--font-mono);font-size:11.5px;color:var(--muted-on-paper);margin-top:8px;line-height:1.7;white-space:pre-wrap;}
+
+  /* FOOTER / FORMULA */
+  .formula{border:1px solid var(--line-on-ink);border-radius:4px;padding:22px 24px;background:var(--ink-2);}
+  .formula pre{font-family:var(--font-mono);font-size:12.5px;color:var(--paper);background:var(--ink-3);border:1px solid var(--line-on-ink);border-radius:3px;padding:14px;overflow-x:auto;line-height:1.6;}
+  .formula p{font-size:13px;color:var(--muted-on-ink);}
+  .disclaimer{border-left:2px solid var(--amber);padding-left:12px;font-size:12.5px;color:var(--muted-on-ink);}
+
+  @media (max-width:640px){
+    .controls{position:static;}
+  }
+</style>
+</head>
+<body>
+<div class="stage">
+
+  <header class="slate">
+    <div class="slate-row">
+      <span class="slate-tag">● Portfólio inicial</span>
+      <span>14/08/2026</span>
+    </div>
+    <h1>Escola de UGC Creators</h1>
+    <p class="sub">6 primeiros cursos, com estrutura mínima e simulador de preço ao vivo — calculado sobre valores médios de infraestrutura levantados na pesquisa de mercado.</p>
+  </header>
+
+  <section class="assumptions" aria-label="Premissas de infraestrutura">
+    <h2>Infraestrutura média (premissas do projeto)</h2>
+    <div class="assum-grid">
+      <div class="assum-item"><span class="k">Custo do especialista</span><span class="v">R$ 80 <small>/hora</small></span></div>
+      <div class="assum-item"><span class="k">Equipamento amortizado</span><span class="v">R$ 354 <small>/mês</small></span></div>
+      <div class="assum-item"><span class="k">Ferramentas de IA</span><span class="v">R$ 160 <small>/mês</small></span></div>
+      <div class="assum-item"><span class="k">Impostos · Simples Anexo III</span><span class="v">6%</span></div>
+      <div class="assum-item"><span class="k">Reserva p/ reembolso (CDC art. 49)</span><span class="v">5%</span></div>
+      <div class="assum-item"><span class="k">Suporte ao aluno</span><span class="v">R$ 5 <small>/aluno</small></span></div>
+    </div>
+    <p class="note">Equipamento = setup profissional enxuto (~R$8.500) amortizado em 24 meses. Ferramentas de IA = ChatGPT + ElevenLabs (CapCut é gratuito). Custo de infraestrutura rateado entre os 6 cursos ativos, amortizado em 3 meses de lançamento. São hipóteses do projeto — validar com seus custos reais antes de fixar preço final.</p>
+  </section>
+
+  <section class="controls" aria-label="Controles do simulador">
+    <h2>Simulador ao vivo</h2>
+    <div class="control-grid">
+      <label>Plataforma
+        <div class="toggle" id="platformToggle">
+          <button type="button" data-val="kiwify" class="active">Kiwify · 8,99% + R$2,49</button>
+          <button type="button" data-val="hotmart">Hotmart · 9,9% + R$1,00</button>
+        </div>
+      </label>
+      <label>Alunos projetados por curso <output id="studentsOut">100</output>
+        <input type="range" id="students" min="30" max="500" step="10" value="100">
+      </label>
+      <label>CAC estimado <output id="cacOut">R$ 50</output>
+        <input type="range" id="cac" min="0" max="150" step="5" value="50">
+      </label>
+      <label>Margem pretendida <output id="marginOut">40%</output>
+        <input type="range" id="margin" min="15" max="60" step="1" value="40">
+      </label>
+    </div>
+  </section>
+
+  <section class="courses" aria-label="Portfólio de cursos">
+    <div class="grid" id="courseGrid"></div>
+  </section>
+
+  <footer class="formula">
+    <h2>Como o preço mínimo é calculado</h2>
+    <pre>Preço mínimo =
+
+  ( Rateio fixo por aluno + Suporte + CAC + Tarifa fixa da plataforma )
+  ÷
+  ( 1 − taxa % da plataforma − impostos − reserva p/ reembolso − margem pretendida )
+
+  onde Rateio fixo por aluno =
+  ( horas de produção × R$80/h  +  rateio de infraestrutura do trimestre de lançamento )
+  ÷ alunos projetados</pre>
+    <p>O preço sugerido arredonda o mínimo calculado para a casa psicológica mais próxima (,90), sempre para cima — nunca abaixo do mínimo que preserva a margem definida.</p>
+    <p class="disclaimer">Os preços dos módulos individuais tendem a ficar abaixo da faixa de R$397–697 sugerida na pesquisa para o ticket de posicionamento — essa faixa é referência para a <strong>Formação Completa</strong> (pacote dos módulos), não para cada curso avulso. Os valores de CAC, margem e nº de alunos são hipóteses ajustáveis; os R$80/h do especialista e o custo de infraestrutura também precisam ser validados com números reais antes de fixar preço.</p>
+  </footer>
+
+</div>
+
+<script>
+  const courses = [
+    {
+      id:1, level:'Entrada',
+      title:'UGC do Zero: Fundamentos e Primeiros Vídeos',
+      ch:6, lessons:10, prodHours:18,
+      modules:['UGC x influencer: o que muda','Como funciona um briefing de marca','Gravando seu primeiro vídeo só com celular','Montando um portfólio inicial'],
+      materials:['Checklist do primeiro vídeo','Banco de briefings-exemplo']
+    },
+    {
+      id:2, level:'Básico',
+      title:'Roteiro, Hooks e Storytelling para UGC',
+      ch:5, lessons:8, prodHours:16,
+      modules:['Estrutura de roteiro para vídeo curto','Hooks para os 3 primeiros segundos','CTA que não soa forçado','Storytelling de produto em 30-60s'],
+      materials:['Biblioteca de hooks','Modelo de roteiro editável']
+    },
+    {
+      id:3, level:'Básico',
+      title:'Gravação com Smartphone: Câmera, Luz e Áudio',
+      ch:7, lessons:12, prodHours:22,
+      modules:['Enquadramento e composição','Luz natural x ring light','Áudio limpo com lapela','Cenário e presença em câmera'],
+      materials:['Guia de setup econômico','Checklist de gravação']
+    },
+    {
+      id:4, level:'Intermediário',
+      title:'Edição para Redes com CapCut e IA',
+      ch:8, lessons:14, prodHours:26,
+      modules:['Interface e atalhos do CapCut','Corte de ritmo para retenção','Legendas automáticas','IA para roteiro, transcrição e clipping','Exportação por plataforma'],
+      materials:['Projeto CapCut modelo','Lista de ferramentas de IA testadas']
+    },
+    {
+      id:5, level:'Intermediário',
+      title:'Precificação, Propostas e Contratos para UGC Creators',
+      ch:6, lessons:9, prodHours:20,
+      modules:['Como precificar por vídeo ou pacote','Montando uma proposta comercial','Contrato simplificado e cessão de uso','Whitelisting e licenciamento'],
+      materials:['Planilha de precificação','Modelos de proposta e contrato']
+    },
+    {
+      id:6, level:'Intermediário',
+      title:'Prospecção e Relacionamento com Marcas',
+      ch:5, lessons:8, prodHours:16,
+      modules:['Onde encontrar marcas e plataformas de UGC','Cold outreach sem parecer spam','Portfólio profissional que converte','Follow-up e recorrência de contrato'],
+      materials:['Script de prospecção','Planilha de acompanhamento de leads']
+    }
+  ];
+
+  const SPECIALIST_RATE = 80;      // R$/hora
+  const INFRA_MONTHLY = 514;       // R$ (equipamento amortizado + ferramentas de IA)
+  const ACTIVE_COURSES = 6;
+  const AMORT_MONTHS = 3;
+  const TAXES = 0.06;
+  const REFUND_RESERVE = 0.05;
+  const SUPPORT_PER_STUDENT = 5;
+
+  const PLATFORMS = {
+    kiwify:  { pct: 0.0899, fixed: 2.49 },
+    hotmart: { pct: 0.099,  fixed: 1.00 }
+  };
+
+  let state = { platform: 'kiwify', students: 100, cac: 50, margin: 0.40 };
+
+  function fmtBRL(v){
+    return 'R$ ' + v.toLocaleString('pt-BR', {minimumFractionDigits:2, maximumFractionDigits:2});
+  }
+  function timecode(h){
+    return String(h).padStart(2,'0') + ':00:00';
+  }
+  function suggestedPrice(min){
+    let candidate = Math.ceil(min/10)*10 - 0.10;
+    if (candidate < min) candidate += 10;
+    return candidate;
+  }
+
+  function computeCourse(course){
+    const platform = PLATFORMS[state.platform];
+    const productionCost = course.prodHours * SPECIALIST_RATE;
+    const infraShare = (INFRA_MONTHLY / ACTIVE_COURSES) * AMORT_MONTHS;
+    const fixedCostPerStudent = (productionCost + infraShare) / state.students;
+    const numerator = fixedCostPerStudent + SUPPORT_PER_STUDENT + state.cac + platform.fixed;
+    const denominator = 1 - platform.pct - TAXES - REFUND_RESERVE - state.margin;
+
+    if (denominator <= 0){
+      return { valid:false };
+    }
+    const minPrice = numerator / denominator;
+    return {
+      valid:true,
+      productionCost, infraShare, fixedCostPerStudent,
+      numerator, denominator, minPrice,
+      suggested: suggestedPrice(minPrice),
+      platform
+    };
+  }
+
+  function levelClass(level){
+    if (level === 'Entrada') return 'entrada';
+    if (level === 'Intermediário') return 'intermediario';
+    return '';
+  }
+
+  function render(){
+    const grid = document.getElementById('courseGrid');
+    grid.innerHTML = '';
+    courses.forEach(course => {
+      const calc = computeCourse(course);
+      const card = document.createElement('article');
+      card.className = 'card';
+
+      const priceHTML = calc.valid
+        ? `<div class="price-row">
+             <span class="price-label">Preço mínimo</span>
+             <span class="price-value">${fmtBRL(calc.minPrice)}</span>
+           </div>
+           <div class="price-row">
+             <span class="price-label">Sugerido</span>
+             <span class="price-suggested">${fmtBRL(calc.suggested)}</span>
+           </div>`
+        : `<div class="price-row"><span class="price-label">Configuração inválida</span></div>
+           <p style="font-size:12px;color:var(--rec);margin:4px 0 0;">Taxas + impostos + reserva + margem somam 100% ou mais. Reduza a margem ou o CAC.</p>`;
+
+      const breakdown = calc.valid
+        ? `premissa   → ${course.prodHours}h de produção × R$${SPECIALIST_RATE}/h = ${fmtBRL(calc.productionCost)}
+           → rateio de infraestrutura (trimestre) = ${fmtBRL(calc.infraShare)}
+fórmula    → rateio fixo/aluno = (produção + infra) ÷ ${state.students} alunos
+cálculo    → rateio fixo/aluno = ${fmtBRL(calc.fixedCostPerStudent)}
+           → numerador = rateio + suporte(${fmtBRL(SUPPORT_PER_STUDENT)}) + CAC(${fmtBRL(state.cac)}) + tarifa fixa(${fmtBRL(calc.platform.fixed)}) = ${fmtBRL(calc.numerator)}
+           → denominador = 1 − ${(calc.platform.pct*100).toFixed(2)}% − ${(TAXES*100)}% − ${(REFUND_RESERVE*100)}% − ${(state.margin*100).toFixed(0)}% = ${calc.denominator.toFixed(4)}
+resultado  → preço mínimo = ${fmtBRL(calc.numerator)} ÷ ${calc.denominator.toFixed(4)} = ${fmtBRL(calc.minPrice)}
+interpretação → abaixo desse valor, a margem pretendida não se sustenta nesse cenário.`
+        : `denominador ≤ 0 — combinação de taxas, impostos, reserva e margem inviável. Ajuste os controles.`;
+
+      card.innerHTML = `
+        <div class="viewfinder">
+          <span class="vf-corner tl"></span><span class="vf-corner tr"></span>
+          <span class="vf-corner bl"></span><span class="vf-corner br"></span>
+          <div class="vf-top">
+            <span class="rec-dot"><span></span>REC</span>
+            <span class="vf-timecode">${timecode(course.ch)}</span>
+          </div>
+          <span class="vf-level ${levelClass(course.level)}">${course.level}</span>
+        </div>
+        <div class="content">
+          <h3>${course.title}</h3>
+          <div class="meta-row">
+            <span>${course.ch}h de curso</span>
+            <span>${course.lessons} aulas</span>
+            <span>${course.prodHours}h de produção</span>
+          </div>
+          <ul class="modules">
+            ${course.modules.map(m => `<li>${m}</li>`).join('')}
+          </ul>
+          <div class="materials">
+            ${course.materials.map(m => `<span class="chip">${m}</span>`).join('')}
+          </div>
+          <div class="price-block">
+            ${priceHTML}
+            <details>
+              <summary>Ver cálculo</summary>
+              <div class="breakdown">${breakdown}</div>
+            </details>
+          </div>
+        </div>
+      `;
+      grid.appendChild(card);
+    });
+  }
+
+  document.getElementById('students').addEventListener('input', e => {
+    state.students = Number(e.target.value);
+    document.getElementById('studentsOut').textContent = state.students;
+    render();
+  });
+  document.getElementById('cac').addEventListener('input', e => {
+    state.cac = Number(e.target.value);
+    document.getElementById('cacOut').textContent = fmtBRL(state.cac);
+    render();
+  });
+  document.getElementById('margin').addEventListener('input', e => {
+    state.margin = Number(e.target.value) / 100;
+    document.getElementById('marginOut').textContent = e.target.value + '%';
+    render();
+  });
+  document.getElementById('platformToggle').addEventListener('click', e => {
+    const btn = e.target.closest('button');
+    if (!btn) return;
+    state.platform = btn.dataset.val;
+    document.querySelectorAll('#platformToggle button').forEach(b => b.classList.toggle('active', b === btn));
+    render();
+  });
+
+  render();
+</script>
+</body>
+</html>
